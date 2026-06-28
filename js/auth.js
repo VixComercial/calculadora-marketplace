@@ -1,9 +1,9 @@
 const SUPABASE_URL = 'https://rznvyktpareuebxvdjuh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_W6R80Hk3CC--J1KaFoIYBw_FAeosEK5';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function checkSession(redirectTo = 'login.html') {
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session) {
     window.location.href = redirectTo;
     return null;
@@ -12,7 +12,7 @@ async function checkSession(redirectTo = 'login.html') {
 }
 
 async function checkAdmin(session) {
-  const { data } = await supabase
+  const { data } = await supabaseClient
     .from('profiles')
     .select('role')
     .eq('id', session.user.id)
@@ -21,15 +21,15 @@ async function checkAdmin(session) {
 }
 
 async function logout() {
-  await supabase.auth.signOut();
+  await supabaseClient.auth.signOut();
   window.location.href = 'login.html';
 }
 
 async function carregarTaxas() {
   try {
     const [ratesRes, faixasRes] = await Promise.all([
-      supabase.from('marketplace_rates').select('*'),
-      supabase.from('shopee_faixas').select('*').order('ate')
+      supabaseClient.from('marketplace_rates').select('*'),
+      supabaseClient.from('shopee_faixas').select('*').order('ate')
     ]);
 
     if (ratesRes.error) throw ratesRes.error;

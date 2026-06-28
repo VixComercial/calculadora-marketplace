@@ -1,0 +1,12 @@
+# Ferramentas internas (não publicar)
+.superpowers/
+.claude/
+
+# Dependências / build
+node_modules/
+.vercel/
+
+# Sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store

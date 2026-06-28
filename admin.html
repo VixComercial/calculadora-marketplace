@@ -189,7 +189,7 @@ const MP_META = {
 };
 
 async function salvarRate(mpId, categoria, campos) {
-  const { error } = await supabase
+  const { error } = await supabaseClient
     .from('marketplace_rates')
     .update(campos)
     .eq('id', mpId)
@@ -198,7 +198,7 @@ async function salvarRate(mpId, categoria, campos) {
 }
 
 async function salvarFaixa(id, campos) {
-  const { error } = await supabase
+  const { error } = await supabaseClient
     .from('shopee_faixas')
     .update(campos)
     .eq('id', id);
@@ -346,8 +346,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Carregar todos os dados
   const [ratesRes, faixasRes] = await Promise.all([
-    supabase.from('marketplace_rates').select('*').order('id').order('categoria'),
-    supabase.from('shopee_faixas').select('*').order('ate')
+    supabaseClient.from('marketplace_rates').select('*').order('id').order('categoria'),
+    supabaseClient.from('shopee_faixas').select('*').order('ate')
   ]);
 
   const loading = document.getElementById('loading');

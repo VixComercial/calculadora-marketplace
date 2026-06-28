@@ -194,7 +194,7 @@
 <script>
   // Redireciona para a calculadora se já estiver logado
   (async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
     if (session) window.location.href = 'index.html';
   })();
 
@@ -236,7 +236,7 @@
     const password = document.getElementById('login-senha').value;
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) {
         const msgs = {
           'Invalid login credentials': 'Email ou senha incorretos.',
@@ -266,7 +266,7 @@
     const password = document.getElementById('cad-senha').value;
 
     try {
-      const { error } = await supabase.auth.signUp({ email, password });
+      const { error } = await supabaseClient.auth.signUp({ email, password });
       if (error) {
         const msgs = {
           'User already registered': 'Este email já está cadastrado.',
