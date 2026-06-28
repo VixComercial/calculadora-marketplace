@@ -329,6 +329,10 @@
     <h1>Calculadora de Marketplace</h1>
     <span>Taxas atualizadas 2026 · Amazon · Mercado Livre · Shopee · Magalu · Netshoes</span>
   </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0">
+    <span id="user-email" style="font-size:13px;opacity:0.75;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <button onclick="logout()" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600">Sair</button>
+  </div>
 </header>
 
 <div class="layout">
@@ -426,6 +430,8 @@
   </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
 <script>
 const MARKETPLACES_DATA = {
   amazon: {
@@ -889,7 +895,29 @@ function toggleAccordion(id) {
   document.getElementById(`acc-${id}`).classList.toggle('open');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  // Verificar sessão — redireciona para login.html se não logado
+  const session = await checkSession();
+  if (!session) return;
+
+  // Exibir email do usuário no header
+  document.getElementById('user-email').textContent = session.user.email;
+
+  // Mostrar loading enquanto carrega taxas
+  document.getElementById('mp-grid').innerHTML = `
+    <div class="empty-state" style="grid-column:span 5">
+      <div class="icon">⏳</div>
+      <p>Carregando taxas do banco de dados...</p>
+    </div>`;
+
+  // Carregar taxas do Supabase (fallback para hardcoded se offline)
+  const taxasRemota = await carregarTaxas();
+  if (taxasRemota) {
+    Object.keys(taxasRemota).forEach(k => {
+      MARKETPLACES_DATA[k] = taxasRemota[k];
+    });
+  }
+
   initAccordion();
   renderTabela();
 
