@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Marketplace 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 20px; font-weight: 700; }
+    header span { font-size: 12px; opacity: 0.6; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+
+    .panel h2 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1a1a2e;
+      transition: border-color .15s;
+      background: #fafafa;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #4361ee;
+      background: #fff;
+    }
+
+    .field .prefix {
+      position: relative;
+    }
+
+    .field .prefix span {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+      font-size: 13px;
+    }
+
+    .field .prefix input { padding-left: 28px; }
+
+    .accordion { margin-top: 20px; }
+    .accordion-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .accordion-item {
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: #fafafa;
+      user-select: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .accordion-header:hover { background: #f0f2f5; }
+
+    .accordion-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .accordion-arrow {
+      margin-left: auto;
+      transition: transform .2s;
+      font-size: 10px;
+      color: #999;
+    }
+
+    .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
+
+    .accordion-body {
+      display: none;
+      padding: 12px;
+      background: #fff;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .accordion-item.open .accordion-body { display: block; }
+
+    .tax-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tax-row label {
+      flex: 1;
+      font-size: 12px;
+      color: #555;
+    }
+
+    .tax-row input {
+      width: 80px;
+      padding: 5px 8px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .tax-row input:focus {
+      outline: none;
+      border-color: #4361ee;
+    }
+
+    .tax-row .unit {
+      font-size: 12px;
+      color: #888;
+      width: 20px;
+    }
+
+    .results { display: flex; flex-direction: column; gap: 16px; }
+
+    .compare-table {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+
+    .compare-table h2 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .mp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .mp-card {
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+      position: relative;
+    }
+
+    .mp-card:hover { border-color: #4361ee; background: #f7f8ff; }
+    .mp-card.active { border-color: #4361ee; background: #f0f3ff; }
+    .mp-card.best { border-color: #2ecc71; background: #f0fdf4; }
+    .mp-card.loss { border-color: #e74c3c; background: #fff5f5; }
+
+    .mp-card .mp-logo {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .03em;
+      margin-bottom: 8px;
+    }
+
+    .mp-card .mp-profit {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .mp-card .mp-margin {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .mp-card .mp-badge {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2ecc71;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .mp-card.loss .mp-profit { color: #e74c3c; }
+    .mp-card.best .mp-profit { color: #2ecc71; }
+
+    .detail-panel {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      display: none;
+    }
+
+    .detail-panel.visible { display: block; }
+
+    .detail-panel h2 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 14px;
+    }
+
+    .breakdown-row:last-child { border-bottom: none; }
+
+    .breakdown-row.negative .value { color: #e74c3c; }
+    .breakdown-row.total {
+      font-weight: 800;
+      font-size: 16px;
+      border-top: 2px solid #1a1a2e;
+      border-bottom: none;
+      margin-top: 4px;
+      padding-top: 12px;
+    }
+
+    .breakdown-row.total.positive .value { color: #2ecc71; }
+    .breakdown-row.total.negative .value { color: #e74c3c; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #aaa;
+    }
+
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    @media (max-width: 768px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .mp-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .mp-grid .mp-card:last-child {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Calculadora de Marketplace</h1>
+    <span>Taxas atualizadas 2026 · Amazon · Mercado Livre · Shopee · Magalu · Netshoes</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- PAINEL ESQUERDO: inputs -->
+  <aside>
+    <div class="panel">
+      <h2>Dados do Produto</h2>
+
+      <div class="field">
+        <label for="precovenda">Preço de Venda</label>
+        <div class="prefix">
+          <span>R$</span>
+          <input type="number" id="precovenda" min="0" step="0.01" placeholder="0,00">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="custoproduto">Custo do Produto</label>
+        <div class="prefix">
+          <span>R$</span>
+          <input type="number" id="custoproduto" min="0" step="0.01" placeholder="0,00">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="custofrete">Custo de Frete (saída)</label>
+        <div class="prefix">
+          <span>R$</span>
+          <input type="number" id="custofrete" min="0" step="0.01" placeholder="0,00">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="categoria">Categoria</label>
+        <select id="categoria">
+          <option value="Eletrônicos">Eletrônicos</option>
+          <option value="Celulares">Celulares</option>
+          <option value="Informática">Informática</option>
+          <option value="Eletrodomésticos">Eletrodomésticos</option>
+          <option value="Casa e Decoração">Casa e Decoração</option>
+          <option value="Moda e Vestuário">Moda e Vestuário</option>
+          <option value="Calçados">Calçados</option>
+          <option value="Esporte e Lazer">Esporte e Lazer</option>
+          <option value="Brinquedos">Brinquedos</option>
+          <option value="Livros">Livros</option>
+          <option value="Beleza e Saúde">Beleza e Saúde</option>
+          <option value="Alimentos e Bebidas">Alimentos e Bebidas</option>
+          <option value="Ferramentas">Ferramentas</option>
+          <option value="Automotivo">Automotivo</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="regime">Regime Tributário</label>
+        <select id="regime">
+          <option value="nao_tributado">Não tributado</option>
+          <option value="mei">MEI</option>
+          <option value="simples">Simples Nacional (6%)</option>
+          <option value="presumido">Lucro Presumido (11,33%)</option>
+        </select>
+      </div>
+
+      <!-- Accordion de taxas editáveis -->
+      <div class="accordion">
+        <div class="accordion-title">Taxas dos Marketplaces (editáveis)</div>
+        <div id="accordion-container"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- PAINEL DIREITO: resultados -->
+  <main class="results">
+
+    <div class="compare-table">
+      <h2>Comparativo de Lucro</h2>
+      <div id="mp-grid" class="mp-grid">
+        <div class="empty-state" style="grid-column:span 5">
+          <div class="icon">🧮</div>
+          <p>Preencha o preço de venda para ver o comparativo</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="detail-panel" class="detail-panel">
+      <h2 id="detail-title">Detalhamento</h2>
+      <div id="detail-body"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// Lógica será adicionada nas próximas tasks
+</script>
+
+</body>
+</html>
