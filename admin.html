@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Taxas dos Marketplaces</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 18px; font-weight: 700; }
+
+    .header-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-actions span {
+      font-size: 13px;
+      opacity: 0.75;
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      margin-bottom: 24px;
+    }
+
+    .section h2 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      background: #f8f9fa;
+      color: #555;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+
+    .td-input {
+      width: 80px;
+      padding: 5px 8px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .td-input:focus {
+      outline: none;
+      border-color: #4361ee;
+    }
+
+    .btn-save {
+      background: #4361ee;
+      color: #fff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background .15s;
+    }
+
+    .btn-save:hover { background: #3451d1; }
+    .btn-save:disabled { background: #a0aec0; cursor: default; }
+
+    .save-status {
+      font-size: 11px;
+      margin-left: 6px;
+    }
+
+    .save-status.ok  { color: #166534; }
+    .save-status.err { color: #c53030; }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Painel Admin — Taxas dos Marketplaces</h1>
+  </div>
+  <div class="header-actions">
+    <span id="user-email"></span>
+    <a href="index.html" class="btn-ghost">Calculadora</a>
+    <button onclick="logout()" class="btn-ghost">Sair</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="loading" class="loading">Verificando permissões...</div>
+  <div id="content" style="display:none"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script>
+
+const CATEGORIAS = [
+  'Eletrônicos','Celulares','Informática','Eletrodomésticos',
+  'Casa e Decoração','Moda e Vestuário','Calçados','Esporte e Lazer',
+  'Brinquedos','Livros','Beleza e Saúde','Alimentos e Bebidas',
+  'Ferramentas','Automotivo'
+];
+
+const MP_META = {
+  amazon:       { nome: 'Amazon',        cor: '#FF9900' },
+  mercadolivre: { nome: 'Mercado Livre', cor: '#FFE600' },
+  magalu:       { nome: 'Magalu',        cor: '#0086FF' },
+  netshoes:     { nome: 'Netshoes',      cor: '#009BDE' },
+};
+
+async function salvarRate(mpId, categoria, campos) {
+  const { error } = await supabase
+    .from('marketplace_rates')
+    .update(campos)
+    .eq('id', mpId)
+    .eq('categoria', categoria);
+  return error;
+}
+
+async function salvarFaixa(id, campos) {
+  const { error } = await supabase
+    .from('shopee_faixas')
+    .update(campos)
+    .eq('id', id);
+  return error;
+}
+
+function setStatus(el, ok) {
+  el.textContent = ok ? '✓ Salvo' : '✗ Erro';
+  el.className = 'save-status ' + (ok ? 'ok' : 'err');
+  setTimeout(() => { el.textContent = ''; el.className = 'save-status'; }, 2000);
+}
+
+function buildMpSection(mpId, rows) {
+  const meta = MP_META[mpId];
+  const isML = mpId === 'mercadolivre';
+  const isAmazon = mpId === 'amazon';
+
+  const headers = isML
+    ? '<th>Categoria</th><th>Clássico %</th><th>Premium %</th><th>Custo Fixo R$</th><th></th>'
+    : '<th>Categoria</th><th>Comissão %</th><th>Custo Fixo R$</th>' + (isAmazon ? '<th>Taxa Plano R$</th>' : '') + '<th></th>';
+
+  const rowsHTML = CATEGORIAS.map(cat => {
+    const r = rows.find(x => x.categoria === cat) || {};
+    const statusId = `status-${mpId}-${cat.replace(/\s/g,'_')}`;
+
+    if (isML) {
+      return `<tr>
+        <td>${cat}</td>
+        <td><input class="td-input" type="number" step="0.1" value="${r.classico ?? ''}" id="ml-cl-${cat.replace(/\s/g,'_')}"></td>
+        <td><input class="td-input" type="number" step="0.1" value="${r.premium ?? ''}" id="ml-pr-${cat.replace(/\s/g,'_')}"></td>
+        <td><input class="td-input" type="number" step="0.01" value="${r.custo_fixo ?? ''}" id="ml-cf-${cat.replace(/\s/g,'_')}"></td>
+        <td>
+          <button class="btn-save" onclick="saveML('${cat}','${statusId}')">Salvar</button>
+          <span class="save-status" id="${statusId}"></span>
+        </td>
+      </tr>`;
+    }
+
+    if (isAmazon) {
+      return `<tr>
+        <td>${cat}</td>
+        <td><input class="td-input" type="number" step="0.1" value="${r.comissao ?? ''}" id="amz-co-${cat.replace(/\s/g,'_')}"></td>
+        <td><input class="td-input" type="number" step="0.01" value="${r.custo_fixo ?? ''}" id="amz-cf-${cat.replace(/\s/g,'_')}"></td>
+        <td><input class="td-input" type="number" step="0.01" value="${r.taxa_plano ?? ''}" id="amz-tp-${cat.replace(/\s/g,'_')}"></td>
+        <td>
+          <button class="btn-save" onclick="saveSimple('amazon','${cat}','${statusId}',true)">Salvar</button>
+          <span class="save-status" id="${statusId}"></span>
+        </td>
+      </tr>`;
+    }
+
+    return `<tr>
+      <td>${cat}</td>
+      <td><input class="td-input" type="number" step="0.1" value="${r.comissao ?? ''}" id="${mpId}-co-${cat.replace(/\s/g,'_')}"></td>
+      <td><input class="td-input" type="number" step="0.01" value="${r.custo_fixo ?? ''}" id="${mpId}-cf-${cat.replace(/\s/g,'_')}"></td>
+      <td>
+        <button class="btn-save" onclick="saveSimple('${mpId}','${cat}','${statusId}',false)">Salvar</button>
+        <span class="save-status" id="${statusId}"></span>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="section">
+      <h2><span class="dot" style="background:${meta.cor}"></span>${meta.nome}</h2>
+      <table>
+        <thead><tr>${headers}</tr></thead>
+        <tbody>${rowsHTML}</tbody>
+      </table>
+    </div>`;
+}
+
+async function saveSimple(mpId, cat, statusId, isAmazon) {
+  const key = cat.replace(/\s/g,'_');
+  const btn = event.target;
+  btn.disabled = true;
+  const campos = {
+    comissao:   parseFloat(document.getElementById(`${mpId}-co-${key}`)?.value) || 0,
+    custo_fixo: parseFloat(document.getElementById(`${mpId}-cf-${key}`)?.value) || 0,
+  };
+  if (isAmazon) campos.taxa_plano = parseFloat(document.getElementById(`amz-tp-${key}`)?.value) || 0;
+  const error = await salvarRate(mpId, cat, campos);
+  setStatus(document.getElementById(statusId), !error);
+  btn.disabled = false;
+}
+
+async function saveML(cat, statusId) {
+  const key = cat.replace(/\s/g,'_');
+  const btn = event.target;
+  btn.disabled = true;
+  const campos = {
+    classico:   parseFloat(document.getElementById(`ml-cl-${key}`)?.value) || 0,
+    premium:    parseFloat(document.getElementById(`ml-pr-${key}`)?.value) || 0,
+    custo_fixo: parseFloat(document.getElementById(`ml-cf-${key}`)?.value) || 0,
+  };
+  const error = await salvarRate('mercadolivre', cat, campos);
+  setStatus(document.getElementById(statusId), !error);
+  btn.disabled = false;
+}
+
+async function saveFaixa(id, statusId) {
+  const btn = event.target;
+  btn.disabled = true;
+  const campos = {
+    ate:      parseFloat(document.getElementById(`faixa-ate-${id}`)?.value) || 0,
+    comissao: parseFloat(document.getElementById(`faixa-co-${id}`)?.value) || 0,
+    fixo:     parseFloat(document.getElementById(`faixa-fx-${id}`)?.value) || 0,
+  };
+  const error = await salvarFaixa(id, campos);
+  setStatus(document.getElementById(`status-faixa-${id}`), !error);
+  btn.disabled = false;
+}
+
+function buildShopeeSection(faixas) {
+  const rows = faixas.map(f => {
+    const ateDisplay = f.ate >= 9999999 ? '∞' : f.ate;
+    return `<tr>
+      <td><input class="td-input" type="number" step="0.01" value="${f.ate >= 9999999 ? 9999999 : f.ate}" id="faixa-ate-${f.id}" style="width:100px"></td>
+      <td><input class="td-input" type="number" step="0.1" value="${f.comissao}" id="faixa-co-${f.id}"></td>
+      <td><input class="td-input" type="number" step="0.01" value="${f.fixo}" id="faixa-fx-${f.id}"></td>
+      <td>
+        <button class="btn-save" onclick="saveFaixa(${f.id},'status-faixa-${f.id}')">Salvar</button>
+        <span class="save-status" id="status-faixa-${f.id}"></span>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="section">
+      <h2><span class="dot" style="background:#EE4D2D"></span>Shopee — Faixas de Preço</h2>
+      <table>
+        <thead><tr><th>Até R$</th><th>Comissão %</th><th>Fixo R$</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const session = await checkSession();
+  if (!session) return;
+
+  const isAdmin = await checkAdmin(session);
+  if (!isAdmin) {
+    window.location.href = 'index.html';
+    return;
+  }
+
+  document.getElementById('user-email').textContent = session.user.email;
+
+  // Carregar todos os dados
+  const [ratesRes, faixasRes] = await Promise.all([
+    supabase.from('marketplace_rates').select('*').order('id').order('categoria'),
+    supabase.from('shopee_faixas').select('*').order('ate')
+  ]);
+
+  const loading = document.getElementById('loading');
+  const content = document.getElementById('content');
+
+  if (ratesRes.error || faixasRes.error) {
+    loading.textContent = 'Erro ao carregar dados: ' + (ratesRes.error?.message || faixasRes.error?.message);
+    return;
+  }
+
+  const rates = ratesRes.data;
+  const faixas = faixasRes.data;
+
+  let html = '';
+  ['amazon', 'mercadolivre', 'magalu', 'netshoes'].forEach(mpId => {
+    const rows = rates.filter(r => r.id === mpId);
+    html += buildMpSection(mpId, rows);
+  });
+  html += buildShopeeSection(faixas);
+
+  content.innerHTML = html;
+  loading.style.display = 'none';
+  content.style.display = '';
+});
+</script>
+
+</body>
+</html>
