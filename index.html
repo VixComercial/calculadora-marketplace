@@ -638,6 +638,56 @@ function runTests() {
 }
 
 runTests();
+
+function getInputs() {
+  return {
+    preco:        parseFloat(document.getElementById('precovenda').value)    || 0,
+    custoProduto: parseFloat(document.getElementById('custoproduto').value)  || 0,
+    custoFrete:   parseFloat(document.getElementById('custofrete').value)    || 0,
+    categoria:    document.getElementById('categoria').value,
+    regime:       document.getElementById('regime').value,
+  };
+}
+
+function fmt(valor) {
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function renderTabela() {
+  const inputs = getInputs();
+  const grid   = document.getElementById('mp-grid');
+
+  if (inputs.preco <= 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:span 5">
+        <div class="icon">🧮</div>
+        <p>Preencha o preço de venda para ver o comparativo</p>
+      </div>`;
+    document.getElementById('detail-panel').classList.remove('visible');
+    return;
+  }
+
+  const resultados = calcularMarketplace(inputs);
+  const melhorLucro = Math.max(...resultados.map(r => r.lucro));
+
+  grid.innerHTML = resultados.map(r => {
+    const isBest = r.lucro === melhorLucro && r.lucro > 0;
+    const isLoss = r.lucro < 0;
+    const cls    = isBest ? 'best' : isLoss ? 'loss' : '';
+
+    return `
+      <div class="mp-card ${cls}" data-id="${r.id}" onclick="renderDetalhe('${r.id}')">
+        ${isBest ? '<div class="mp-badge">Melhor lucro</div>' : ''}
+        <div class="mp-logo" style="color:${r.cor}">${r.nome}</div>
+        <div class="mp-profit">${fmt(r.lucro)}</div>
+        <div class="mp-margin">${r.margem.toFixed(1)}% margem</div>
+      </div>`;
+  }).join('');
+}
+
+['precovenda', 'custoproduto', 'custofrete', 'categoria', 'regime'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderTabela);
+});
 </script>
 
 </body>
