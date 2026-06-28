@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'https://nzomphxsjhsocdobvpii.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_HBLXg-4FxqLrRUWQbZ3-3A_HY-baU_3';
+const SUPABASE_URL = 'https://rznvyktpareuebxvdjuh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_W6R80Hk3CC--J1KaFoIYBw_FAeosEK5';
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function checkSession(redirectTo = 'login.html') {
