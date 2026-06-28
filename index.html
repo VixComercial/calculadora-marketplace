@@ -852,6 +852,10 @@ function initAccordion() {
         data.faixas[parseInt(input.dataset.faixa)][input.dataset.campo] = valor;
       } else if (input.dataset.tipo === 'fixo') {
         data[input.dataset.chave] = valor;
+      } else if (input.dataset.tipo === 'fixo_cat') {
+        const cat = document.getElementById('categoria').value;
+        const catData = data.categorias[cat] ?? data.categorias['Eletrônicos'];
+        catData.custoFixo = valor;
       } else if (input.dataset.tipo === 'cat_comissao' || input.dataset.tipo === 'cat_fixo') {
         const cat = document.getElementById('categoria').value;
         if (!data.categorias[cat]) data.categorias[cat] = { comissao: 0, custoFixo: 0 };
