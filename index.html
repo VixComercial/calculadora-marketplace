@@ -520,6 +520,124 @@ const MARKETPLACES_DATA = {
     },
   },
 };
+
+const ALIQUOTAS = {
+  nao_tributado: 0,
+  mei:           0,
+  simples:       0.06,
+  presumido:     0.1133,
+};
+
+function calcularImpostos(regime, valor) {
+  const aliq = ALIQUOTAS[regime] ?? 0;
+  return valor * aliq;
+}
+
+function calcularShopee(preco, data) {
+  const faixa = data.faixas.find(f => preco <= f.ate) ?? data.faixas[data.faixas.length - 1];
+  return {
+    comissaoPerc: faixa.comissao,
+    comissao: preco * (faixa.comissao / 100),
+    custoFixo: faixa.fixo,
+  };
+}
+
+function calcularMarketplace({ preco, custoProduto, custoFrete, categoria, regime }) {
+  const resultados = [];
+
+  Object.entries(MARKETPLACES_DATA).forEach(([id, data]) => {
+    let comissaoPerc, comissaoValor, custoFixo;
+
+    if (id === 'shopee') {
+      const r = calcularShopee(preco, data);
+      comissaoPerc  = r.comissaoPerc;
+      comissaoValor = r.comissao;
+      custoFixo     = r.custoFixo;
+    } else if (id === 'mercadolivre') {
+      const cat = data.categorias[categoria] ?? data.categorias['Eletrônicos'];
+      const tipo = data.tipoAnuncio ?? 'classico';
+      comissaoPerc  = cat[tipo];
+      comissaoValor = preco * (comissaoPerc / 100);
+      custoFixo     = preco < 79 ? cat.custoFixo : 0;
+    } else {
+      const cat = data.categorias[categoria] ?? data.categorias['Eletrônicos'];
+      comissaoPerc  = cat.comissao;
+      comissaoValor = preco * (comissaoPerc / 100);
+      custoFixo     = cat.custoFixo ?? 0;
+      if (id === 'amazon') custoFixo += data.taxaPlano ?? 0;
+    }
+
+    const imposto = calcularImpostos(regime, preco);
+    const lucro   = preco - comissaoValor - custoFixo - custoFrete - imposto - custoProduto;
+    const margem  = preco > 0 ? (lucro / preco) * 100 : 0;
+
+    resultados.push({
+      id,
+      nome: data.nome,
+      cor:  data.cor,
+      lucro,
+      margem,
+      breakdown: {
+        preco,
+        comissaoPerc,
+        comissaoValor,
+        custoFixo,
+        custoFrete,
+        imposto,
+        custoProduto,
+        lucro,
+        margem,
+      },
+    });
+  });
+
+  return resultados;
+}
+
+function assert(cond, msg) {
+  if (!cond) console.error('FAIL:', msg);
+  else        console.log ('PASS:', msg);
+}
+
+function runTests() {
+  // calcularImpostos
+  assert(calcularImpostos('nao_tributado', 100) === 0,   'Não tributado = 0');
+  assert(calcularImpostos('mei', 100) === 0,             'MEI = 0');
+  assert(Math.abs(calcularImpostos('simples', 100) - 6) < 0.001,   'Simples 6%');
+  assert(Math.abs(calcularImpostos('presumido', 100) - 11.33) < 0.01, 'Presumido 11.33%');
+
+  // calcularShopee
+  const s1 = calcularShopee(50, MARKETPLACES_DATA.shopee);
+  assert(s1.comissaoPerc === 20, 'Shopee faixa <R$80 = 20%');
+  assert(s1.custoFixo === 4,     'Shopee faixa <R$80 fixo = R$4');
+
+  const s2 = calcularShopee(90, MARKETPLACES_DATA.shopee);
+  assert(s2.comissaoPerc === 14, 'Shopee faixa R$80-100 = 14%');
+  assert(s2.custoFixo === 16,    'Shopee faixa R$80-100 fixo = R$16');
+
+  const s3 = calcularShopee(250, MARKETPLACES_DATA.shopee);
+  assert(s3.custoFixo === 26,    'Shopee faixa >R$200 fixo = R$26');
+
+  // calcularMarketplace
+  const res = calcularMarketplace({
+    preco: 150, custoProduto: 60, custoFrete: 10,
+    categoria: 'Eletrônicos', regime: 'nao_tributado'
+  });
+  assert(res.length === 5, 'Retorna 5 marketplaces');
+
+  const amazon = res.find(r => r.id === 'amazon');
+  // lucro = 150 - (150*0.13) - 2 - 10 - 0 - 60 = 150 - 19.5 - 2 - 10 - 60 = 58.5
+  assert(Math.abs(amazon.lucro - 58.5) < 0.01, 'Amazon lucro correto para Eletrônicos R$150');
+
+  const shopee = res.find(r => r.id === 'shopee');
+  // faixa R$100-199: 14% + R$20 fixo
+  // lucro = 150 - (150*0.14) - 20 - 10 - 0 - 60 = 150 - 21 - 20 - 10 - 60 = 39
+  assert(Math.abs(shopee.lucro - 39) < 0.01, 'Shopee lucro correto para R$150');
+
+  console.log('--- Testes concluídos ---');
+}
+
+runTests();
 </script>
 
 </body>
