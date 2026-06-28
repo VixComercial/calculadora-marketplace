@@ -563,7 +563,7 @@ function calcularMarketplace({ preco, custoProduto, custoFrete, categoria, regim
       const tipo = data.tipoAnuncio ?? 'classico';
       comissaoPerc  = cat[tipo];
       comissaoValor = preco * (comissaoPerc / 100);
-      custoFixo     = preco < 79 ? cat.custoFixo : 0;
+      custoFixo     = preco < 79.99 ? cat.custoFixo : 0;
     } else {
       const cat = data.categorias[categoria] ?? data.categorias['Eletrônicos'];
       comissaoPerc  = cat.comissao;
@@ -642,7 +642,7 @@ function runTests() {
   console.log('--- Testes concluídos ---');
 }
 
-runTests();
+if (location.protocol === 'file:' && location.search.includes('dev')) runTests();
 
 function getInputs() {
   return {
