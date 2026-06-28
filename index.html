@@ -737,6 +737,152 @@ function renderDetalhe(mpId) {
 
   document.getElementById('detail-panel').classList.add('visible');
 }
+
+function initAccordion() {
+  const container = document.getElementById('accordion-container');
+
+  const configs = [
+    {
+      id: 'amazon',
+      campos: [
+        { label: 'Taxa plano individual', chave: 'taxaPlano', unit: 'R$', tipo: 'fixo' },
+      ],
+      labelExtra: 'Comissão varia por categoria acima',
+    },
+    {
+      id: 'mercadolivre',
+      campos: [
+        { label: 'Tipo de anúncio', chave: 'tipoAnuncio', tipo: 'select',
+          opcoes: [{ valor: 'classico', texto: 'Clássico' }, { valor: 'premium', texto: 'Premium' }] },
+        { label: 'Custo fixo (< R$79)', chave: 'custoFixoCat', unit: 'R$', tipo: 'fixo_cat' },
+      ],
+    },
+    {
+      id: 'shopee',
+      campos: [
+        { label: 'Comissão até R$79,99',    faixa: 0, campo: 'comissao', unit: '%' },
+        { label: 'Fixo até R$79,99',         faixa: 0, campo: 'fixo',     unit: 'R$' },
+        { label: 'Comissão R$80–R$99,99',   faixa: 1, campo: 'comissao', unit: '%' },
+        { label: 'Fixo R$80–R$99,99',        faixa: 1, campo: 'fixo',     unit: 'R$' },
+        { label: 'Comissão R$100–R$199,99', faixa: 2, campo: 'comissao', unit: '%' },
+        { label: 'Fixo R$100–R$199,99',      faixa: 2, campo: 'fixo',     unit: 'R$' },
+        { label: 'Comissão acima R$200',    faixa: 3, campo: 'comissao', unit: '%' },
+        { label: 'Fixo acima R$200',         faixa: 3, campo: 'fixo',     unit: 'R$' },
+      ],
+    },
+  ];
+
+  ['magalu', 'netshoes'].forEach(id => {
+    configs.push({
+      id,
+      campos: [
+        { label: 'Comissão (categoria atual)', chave: 'comissaoCat', unit: '%', tipo: 'cat_comissao' },
+        { label: 'Custo fixo por pedido',      chave: 'custoFixoCat', unit: 'R$', tipo: 'cat_fixo' },
+      ],
+    });
+  });
+
+  container.innerHTML = configs.map(cfg => {
+    const data = MARKETPLACES_DATA[cfg.id];
+
+    const camposHTML = cfg.campos.map(c => {
+      if (c.tipo === 'select') {
+        const opts = c.opcoes.map(o =>
+          `<option value="${o.valor}" ${data[c.chave] === o.valor ? 'selected' : ''}>${o.texto}</option>`
+        ).join('');
+        return `
+          <div class="tax-row">
+            <label>${c.label}</label>
+            <select data-mp="${cfg.id}" data-chave="${c.chave}" style="width:100px;padding:5px 8px;border:1.5px solid #e0e0e0;border-radius:6px;">
+              ${opts}
+            </select>
+          </div>`;
+      }
+
+      let valor;
+      if (c.faixa !== undefined) {
+        valor = data.faixas[c.faixa][c.campo];
+      } else if (c.tipo === 'fixo') {
+        valor = data[c.chave] ?? 0;
+      } else if (c.tipo === 'fixo_cat') {
+        const cat = document.getElementById('categoria')?.value ?? 'Eletrônicos';
+        valor = (data.categorias?.[cat] ?? data.categorias['Eletrônicos']).custoFixo;
+      } else if (c.tipo === 'cat_comissao') {
+        const cat = document.getElementById('categoria')?.value ?? 'Eletrônicos';
+        valor = (data.categorias?.[cat] ?? data.categorias['Eletrônicos']).comissao;
+      } else if (c.tipo === 'cat_fixo') {
+        const cat = document.getElementById('categoria')?.value ?? 'Eletrônicos';
+        valor = (data.categorias?.[cat] ?? data.categorias['Eletrônicos']).custoFixo;
+      }
+
+      return `
+        <div class="tax-row">
+          <label>${c.label}</label>
+          <input type="number" min="0" step="0.01" value="${valor}"
+            data-mp="${cfg.id}"
+            ${c.faixa !== undefined ? `data-faixa="${c.faixa}" data-campo="${c.campo}"` : `data-chave="${c.chave ?? ''}" data-tipo="${c.tipo ?? ''}"`}
+          >
+          <span class="unit">${c.unit ?? ''}</span>
+        </div>`;
+    }).join('');
+
+    const extra = cfg.labelExtra ? `<p style="font-size:11px;color:#999;margin-top:8px">${cfg.labelExtra}</p>` : '';
+
+    return `
+      <div class="accordion-item" id="acc-${cfg.id}">
+        <div class="accordion-header" onclick="toggleAccordion('${cfg.id}')">
+          <span class="accordion-dot" style="background:${data.cor}"></span>
+          ${data.nome}
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          ${camposHTML}
+          ${extra}
+        </div>
+      </div>`;
+  }).join('');
+
+  container.querySelectorAll('input[type=number]').forEach(input => {
+    input.addEventListener('input', () => {
+      const mp    = input.dataset.mp;
+      const data  = MARKETPLACES_DATA[mp];
+      const valor = parseFloat(input.value) || 0;
+
+      if (input.dataset.faixa !== undefined) {
+        data.faixas[parseInt(input.dataset.faixa)][input.dataset.campo] = valor;
+      } else if (input.dataset.tipo === 'fixo') {
+        data[input.dataset.chave] = valor;
+      } else if (input.dataset.tipo === 'cat_comissao' || input.dataset.tipo === 'cat_fixo') {
+        const cat = document.getElementById('categoria').value;
+        if (!data.categorias[cat]) data.categorias[cat] = { comissao: 0, custoFixo: 0 };
+        if (input.dataset.tipo === 'cat_comissao') data.categorias[cat].comissao  = valor;
+        else                                        data.categorias[cat].custoFixo = valor;
+      }
+      renderTabela();
+    });
+  });
+
+  container.querySelectorAll('select[data-mp]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      MARKETPLACES_DATA[sel.dataset.mp][sel.dataset.chave] = sel.value;
+      renderTabela();
+    });
+  });
+}
+
+function toggleAccordion(id) {
+  document.getElementById(`acc-${id}`).classList.toggle('open');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initAccordion();
+  renderTabela();
+
+  document.getElementById('categoria').addEventListener('change', () => {
+    initAccordion();
+    renderTabela();
+  });
+});
 </script>
 
 </body>
