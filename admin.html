@@ -231,7 +231,7 @@ function buildMpSection(mpId, rows) {
         <td><input class="td-input" type="number" step="0.1" value="${r.premium ?? ''}" id="ml-pr-${cat.replace(/\s/g,'_')}"></td>
         <td><input class="td-input" type="number" step="0.01" value="${r.custo_fixo ?? ''}" id="ml-cf-${cat.replace(/\s/g,'_')}"></td>
         <td>
-          <button class="btn-save" onclick="saveML('${cat}','${statusId}')">Salvar</button>
+          <button class="btn-save" onclick="saveML(this,'${cat}','${statusId}')">Salvar</button>
           <span class="save-status" id="${statusId}"></span>
         </td>
       </tr>`;
@@ -244,7 +244,7 @@ function buildMpSection(mpId, rows) {
         <td><input class="td-input" type="number" step="0.01" value="${r.custo_fixo ?? ''}" id="amz-cf-${cat.replace(/\s/g,'_')}"></td>
         <td><input class="td-input" type="number" step="0.01" value="${r.taxa_plano ?? ''}" id="amz-tp-${cat.replace(/\s/g,'_')}"></td>
         <td>
-          <button class="btn-save" onclick="saveSimple('amazon','${cat}','${statusId}',true)">Salvar</button>
+          <button class="btn-save" onclick="saveSimple(this,'amazon','${cat}','${statusId}',true)">Salvar</button>
           <span class="save-status" id="${statusId}"></span>
         </td>
       </tr>`;
@@ -255,7 +255,7 @@ function buildMpSection(mpId, rows) {
       <td><input class="td-input" type="number" step="0.1" value="${r.comissao ?? ''}" id="${mpId}-co-${cat.replace(/\s/g,'_')}"></td>
       <td><input class="td-input" type="number" step="0.01" value="${r.custo_fixo ?? ''}" id="${mpId}-cf-${cat.replace(/\s/g,'_')}"></td>
       <td>
-        <button class="btn-save" onclick="saveSimple('${mpId}','${cat}','${statusId}',false)">Salvar</button>
+        <button class="btn-save" onclick="saveSimple(this,'${mpId}','${cat}','${statusId}',false)">Salvar</button>
         <span class="save-status" id="${statusId}"></span>
       </td>
     </tr>`;
@@ -271,9 +271,8 @@ function buildMpSection(mpId, rows) {
     </div>`;
 }
 
-async function saveSimple(mpId, cat, statusId, isAmazon) {
+async function saveSimple(btn, mpId, cat, statusId, isAmazon) {
   const key = cat.replace(/\s/g,'_');
-  const btn = event.target;
   btn.disabled = true;
   const campos = {
     comissao:   parseFloat(document.getElementById(`${mpId}-co-${key}`)?.value) || 0,
@@ -285,9 +284,8 @@ async function saveSimple(mpId, cat, statusId, isAmazon) {
   btn.disabled = false;
 }
 
-async function saveML(cat, statusId) {
+async function saveML(btn, cat, statusId) {
   const key = cat.replace(/\s/g,'_');
-  const btn = event.target;
   btn.disabled = true;
   const campos = {
     classico:   parseFloat(document.getElementById(`ml-cl-${key}`)?.value) || 0,
@@ -299,8 +297,7 @@ async function saveML(cat, statusId) {
   btn.disabled = false;
 }
 
-async function saveFaixa(id, statusId) {
-  const btn = event.target;
+async function saveFaixa(btn, id, statusId) {
   btn.disabled = true;
   const campos = {
     ate:      parseFloat(document.getElementById(`faixa-ate-${id}`)?.value) || 0,
@@ -314,13 +311,12 @@ async function saveFaixa(id, statusId) {
 
 function buildShopeeSection(faixas) {
   const rows = faixas.map(f => {
-    const ateDisplay = f.ate >= 9999999 ? '∞' : f.ate;
     return `<tr>
       <td><input class="td-input" type="number" step="0.01" value="${f.ate >= 9999999 ? 9999999 : f.ate}" id="faixa-ate-${f.id}" style="width:100px"></td>
       <td><input class="td-input" type="number" step="0.1" value="${f.comissao}" id="faixa-co-${f.id}"></td>
       <td><input class="td-input" type="number" step="0.01" value="${f.fixo}" id="faixa-fx-${f.id}"></td>
       <td>
-        <button class="btn-save" onclick="saveFaixa(${f.id},'status-faixa-${f.id}')">Salvar</button>
+        <button class="btn-save" onclick="saveFaixa(this,${f.id},'status-faixa-${f.id}')">Salvar</button>
         <span class="save-status" id="status-faixa-${f.id}"></span>
       </td>
     </tr>`;
