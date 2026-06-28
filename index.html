@@ -422,7 +422,104 @@
 </div>
 
 <script>
-// Lógica será adicionada nas próximas tasks
+const MARKETPLACES_DATA = {
+  amazon: {
+    nome: 'Amazon',
+    cor: '#FF9900',
+    categorias: {
+      'Eletrônicos':       { comissao: 13, custoFixo: 0 },
+      'Celulares':         { comissao: 12, custoFixo: 0 },
+      'Informática':       { comissao: 13, custoFixo: 0 },
+      'Eletrodomésticos':  { comissao:  9, custoFixo: 0 },
+      'Casa e Decoração':  { comissao: 11, custoFixo: 0 },
+      'Moda e Vestuário':  { comissao: 15, custoFixo: 0 },
+      'Calçados':          { comissao: 15, custoFixo: 0 },
+      'Esporte e Lazer':   { comissao: 11, custoFixo: 0 },
+      'Brinquedos':        { comissao: 13, custoFixo: 0 },
+      'Livros':            { comissao: 15, custoFixo: 0 },
+      'Beleza e Saúde':    { comissao: 15, custoFixo: 0 },
+      'Alimentos e Bebidas':{ comissao: 8, custoFixo: 0 },
+      'Ferramentas':       { comissao: 11, custoFixo: 0 },
+      'Automotivo':        { comissao: 12, custoFixo: 0 },
+    },
+    taxaPlano: 2.00,
+  },
+
+  mercadolivre: {
+    nome: 'Mercado Livre',
+    cor: '#FFE600',
+    tipoAnuncio: 'classico',
+    categorias: {
+      'Eletrônicos':       { classico: 11, premium: 16, custoFixo: 6.75 },
+      'Celulares':         { classico: 11, premium: 16, custoFixo: 6.75 },
+      'Informática':       { classico: 12, premium: 17, custoFixo: 6.75 },
+      'Eletrodomésticos':  { classico: 11, premium: 16, custoFixo: 6.75 },
+      'Casa e Decoração':  { classico: 12, premium: 17, custoFixo: 6.75 },
+      'Moda e Vestuário':  { classico: 14, premium: 19, custoFixo: 6.75 },
+      'Calçados':          { classico: 14, premium: 19, custoFixo: 6.75 },
+      'Esporte e Lazer':   { classico: 12, premium: 17, custoFixo: 6.75 },
+      'Brinquedos':        { classico: 13, premium: 18, custoFixo: 6.75 },
+      'Livros':            { classico: 12, premium: 17, custoFixo: 6.75 },
+      'Beleza e Saúde':    { classico: 13, premium: 18, custoFixo: 6.75 },
+      'Alimentos e Bebidas':{ classico:14, premium: 19, custoFixo: 6.75 },
+      'Ferramentas':       { classico: 12, premium: 17, custoFixo: 6.75 },
+      'Automotivo':        { classico: 12, premium: 17, custoFixo: 6.75 },
+    },
+  },
+
+  shopee: {
+    nome: 'Shopee',
+    cor: '#EE4D2D',
+    faixas: [
+      { ate: 79.99,    comissao: 20, fixo: 4  },
+      { ate: 99.99,    comissao: 14, fixo: 16 },
+      { ate: 199.99,   comissao: 14, fixo: 20 },
+      { ate: Infinity, comissao: 14, fixo: 26 },
+    ],
+  },
+
+  magalu: {
+    nome: 'Magalu',
+    cor: '#0086FF',
+    categorias: {
+      'Eletrônicos':       { comissao: 18, custoFixo: 0 },
+      'Celulares':         { comissao: 16, custoFixo: 0 },
+      'Informática':       { comissao: 16, custoFixo: 0 },
+      'Eletrodomésticos':  { comissao: 12, custoFixo: 0 },
+      'Casa e Decoração':  { comissao: 12, custoFixo: 0 },
+      'Moda e Vestuário':  { comissao: 18, custoFixo: 0 },
+      'Calçados':          { comissao: 18, custoFixo: 0 },
+      'Esporte e Lazer':   { comissao: 14, custoFixo: 0 },
+      'Brinquedos':        { comissao: 14, custoFixo: 0 },
+      'Livros':            { comissao: 15, custoFixo: 0 },
+      'Beleza e Saúde':    { comissao: 16, custoFixo: 0 },
+      'Alimentos e Bebidas':{ comissao:12, custoFixo: 0 },
+      'Ferramentas':       { comissao: 14, custoFixo: 0 },
+      'Automotivo':        { comissao: 14, custoFixo: 0 },
+    },
+  },
+
+  netshoes: {
+    nome: 'Netshoes',
+    cor: '#009BDE',
+    categorias: {
+      'Eletrônicos':       { comissao: 18, custoFixo: 2.49 },
+      'Celulares':         { comissao: 18, custoFixo: 2.49 },
+      'Informática':       { comissao: 18, custoFixo: 2.49 },
+      'Eletrodomésticos':  { comissao: 18, custoFixo: 2.49 },
+      'Casa e Decoração':  { comissao: 18, custoFixo: 2.49 },
+      'Moda e Vestuário':  { comissao: 22, custoFixo: 2.49 },
+      'Calçados':          { comissao: 22, custoFixo: 2.49 },
+      'Esporte e Lazer':   { comissao: 20, custoFixo: 2.49 },
+      'Brinquedos':        { comissao: 18, custoFixo: 2.49 },
+      'Livros':            { comissao: 15, custoFixo: 2.49 },
+      'Beleza e Saúde':    { comissao: 18, custoFixo: 2.49 },
+      'Alimentos e Bebidas':{ comissao:18, custoFixo: 2.49 },
+      'Ferramentas':       { comissao: 18, custoFixo: 2.49 },
+      'Automotivo':        { comissao: 18, custoFixo: 2.49 },
+    },
+  },
+};
 </script>
 
 </body>
