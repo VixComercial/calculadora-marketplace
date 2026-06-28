@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Calculadora de Marketplace</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a1a2e;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: #f0f2f5;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: #888;
+      transition: all .15s;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #1a1a2e;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+    }
+
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1a1a2e;
+      transition: border-color .15s;
+      background: #fafafa;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: #4361ee;
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      background: #4361ee;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover { background: #3451d1; }
+    .btn-primary:disabled { background: #a0aec0; cursor: not-allowed; }
+
+    .error-msg {
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      color: #c53030;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    .success-msg {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .success-msg.visible { display: block; }
+  </style>
+</head>
+<body>
+
+<div class="brand">
+  <h1>Calculadora de Marketplace</h1>
+  <p>Taxas 2026 · Amazon · Mercado Livre · Shopee · Magalu · Netshoes</p>
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')">Entrar</button>
+    <button class="tab" onclick="switchTab('cadastro')">Criar conta</button>
+  </div>
+
+  <div id="error-msg" class="error-msg"></div>
+  <div id="success-msg" class="success-msg"></div>
+
+  <!-- Formulário login -->
+  <form id="form-login" onsubmit="handleLogin(event)">
+    <div class="field">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" placeholder="seu@email.com" required>
+    </div>
+    <div class="field">
+      <label for="login-senha">Senha</label>
+      <input type="password" id="login-senha" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn-primary" id="btn-login">Entrar</button>
+  </form>
+
+  <!-- Formulário cadastro -->
+  <form id="form-cadastro" onsubmit="handleCadastro(event)" style="display:none">
+    <div class="field">
+      <label for="cad-email">Email</label>
+      <input type="email" id="cad-email" placeholder="seu@email.com" required>
+    </div>
+    <div class="field">
+      <label for="cad-senha">Senha</label>
+      <input type="password" id="cad-senha" placeholder="Mínimo 6 caracteres" minlength="6" required>
+    </div>
+    <button type="submit" class="btn-primary" id="btn-cadastro">Criar conta</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script>
+  // Redireciona para a calculadora se já estiver logado
+  (async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) window.location.href = 'index.html';
+  })();
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('form-login').style.display   = tab === 'login'   ? '' : 'none';
+    document.getElementById('form-cadastro').style.display = tab === 'cadastro' ? '' : 'none';
+    hideMessages();
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg;
+    el.classList.add('visible');
+    document.getElementById('success-msg').classList.remove('visible');
+  }
+
+  function showSuccess(msg) {
+    const el = document.getElementById('success-msg');
+    el.textContent = msg;
+    el.classList.add('visible');
+    document.getElementById('error-msg').classList.remove('visible');
+  }
+
+  function hideMessages() {
+    document.getElementById('error-msg').classList.remove('visible');
+    document.getElementById('success-msg').classList.remove('visible');
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-login');
+    btn.disabled = true;
+    btn.textContent = 'Entrando...';
+    hideMessages();
+
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-senha').value;
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      const msgs = {
+        'Invalid login credentials': 'Email ou senha incorretos.',
+        'Email not confirmed': 'Confirme seu email antes de entrar.',
+      };
+      showError(msgs[error.message] || error.message);
+      btn.disabled = false;
+      btn.textContent = 'Entrar';
+    } else {
+      window.location.href = 'index.html';
+    }
+  }
+
+  async function handleCadastro(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-cadastro');
+    btn.disabled = true;
+    btn.textContent = 'Criando conta...';
+    hideMessages();
+
+    const email = document.getElementById('cad-email').value;
+    const password = document.getElementById('cad-senha').value;
+
+    const { error } = await supabase.auth.signUp({ email, password });
+
+    if (error) {
+      const msgs = {
+        'User already registered': 'Este email já está cadastrado.',
+        'Password should be at least 6 characters': 'A senha precisa ter pelo menos 6 caracteres.',
+      };
+      showError(msgs[error.message] || error.message);
+      btn.disabled = false;
+      btn.textContent = 'Criar conta';
+    } else {
+      // signUp faz login automático quando confirmação de email está desabilitada
+      window.location.href = 'index.html';
+    }
+  }
+</script>
+
+</body>
+</html>
