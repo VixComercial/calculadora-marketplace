@@ -155,8 +155,8 @@
 
 <div class="card">
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('login')">Entrar</button>
-    <button class="tab" onclick="switchTab('cadastro')">Criar conta</button>
+    <button class="tab active" onclick="switchTab(event,'login')">Entrar</button>
+    <button class="tab" onclick="switchTab(event,'cadastro')">Criar conta</button>
   </div>
 
   <div id="error-msg" class="error-msg"></div>
@@ -198,9 +198,9 @@
     if (session) window.location.href = 'index.html';
   })();
 
-  function switchTab(tab) {
+  function switchTab(e, tab) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    e.target.classList.add('active');
     document.getElementById('form-login').style.display   = tab === 'login'   ? '' : 'none';
     document.getElementById('form-cadastro').style.display = tab === 'cadastro' ? '' : 'none';
     hideMessages();
@@ -235,18 +235,23 @@
     const email = document.getElementById('login-email').value;
     const password = document.getElementById('login-senha').value;
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-    if (error) {
-      const msgs = {
-        'Invalid login credentials': 'Email ou senha incorretos.',
-        'Email not confirmed': 'Confirme seu email antes de entrar.',
-      };
-      showError(msgs[error.message] || error.message);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        const msgs = {
+          'Invalid login credentials': 'Email ou senha incorretos.',
+          'Email not confirmed': 'Confirme seu email antes de entrar.',
+        };
+        showError(msgs[error.message] || error.message);
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      } else {
+        window.location.href = 'index.html';
+      }
+    } catch (err) {
+      showError('Erro na requisição. Tente novamente.');
       btn.disabled = false;
       btn.textContent = 'Entrar';
-    } else {
-      window.location.href = 'index.html';
     }
   }
 
@@ -260,19 +265,24 @@
     const email = document.getElementById('cad-email').value;
     const password = document.getElementById('cad-senha').value;
 
-    const { error } = await supabase.auth.signUp({ email, password });
-
-    if (error) {
-      const msgs = {
-        'User already registered': 'Este email já está cadastrado.',
-        'Password should be at least 6 characters': 'A senha precisa ter pelo menos 6 caracteres.',
-      };
-      showError(msgs[error.message] || error.message);
+    try {
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        const msgs = {
+          'User already registered': 'Este email já está cadastrado.',
+          'Password should be at least 6 characters': 'A senha precisa ter pelo menos 6 caracteres.',
+        };
+        showError(msgs[error.message] || error.message);
+        btn.disabled = false;
+        btn.textContent = 'Criar conta';
+      } else {
+        // signUp faz login automático quando confirmação de email está desabilitada
+        window.location.href = 'index.html';
+      }
+    } catch (err) {
+      showError('Erro na requisição. Tente novamente.');
       btn.disabled = false;
       btn.textContent = 'Criar conta';
-    } else {
-      // signUp faz login automático quando confirmação de email está desabilitada
-      window.location.href = 'index.html';
     }
   }
 </script>
